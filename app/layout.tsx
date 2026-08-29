@@ -3,7 +3,7 @@ import "./globals.css"; // <--- THIS IS THE CRITICAL LINE
 import ThemeProvider from "@/components/ui/ThemeProvider";
 
 export const metadata: Metadata = {
-  title: "Vinil CodeVector - Product Management",
+  title: "CodeVector - Product Management",
   description: "Enterprise product management",
 };
 
