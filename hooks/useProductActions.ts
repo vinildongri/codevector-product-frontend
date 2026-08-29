@@ -1,51 +1,41 @@
-// hooks/useProductActions.ts
+import { productApi } from "@/lib/api";
+import { ProductInput } from "@/types/product";
 import toast from "react-hot-toast";
 
 export const useProductActions = (refetch: () => void) => {
 
-    const createProduct = async (data: any) => {
+    // useProductActions.ts
+    const createProduct = async (data: ProductInput): Promise<boolean> => {
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_URL}/products/create`, { // Note: use /api/v1/products
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
-            if (!response.ok) throw new Error("Failed to create");
+            await productApi.createProduct(data);
+            toast.success("Product created successfully!");
+            refetch();
+            return true;
+        } catch (error: any) {
+            toast.error(error.message || "Failed to create product");
+            return false;
+        }
+    };
 
-            toast.success("Product created!");
-            refetch(); // Automatically refresh the list
-        } catch (error) {
-            toast.error("Error creating product");
+    const updateProduct = async (id: string, data: Partial<ProductInput>) => {
+        try {
+            await productApi.updateProduct(id, data);
+            toast.success("Product updated!");
+            refetch();
+        } catch (error: any) {
+            toast.error(error.message || "Failed to update product");
         }
     };
 
     const deleteProduct = async (id: string) => {
         try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_URL}/products/${id}`, { method: 'DELETE' });
-            if (!response.ok) throw new Error("Failed to delete");
-
-            toast.success("Product deleted");
-            refetch(); // Refresh the list
-        } catch (error) {
-            toast.error("Error deleting product");
+            await productApi.deleteProduct(id);
+            toast.success("Product deleted!");
+            refetch();
+        } catch (error: any) {
+            toast.error(error.message || "Failed to delete product");
         }
     };
 
-    const updateProduct = async (id: string, data: any) => {
-        try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_URL}/products/${id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
-            if (!response.ok) throw new Error("Failed to update");
-
-            toast.success("Product updated");
-            refetch(); // Refresh the list
-        } catch (error) {
-            toast.error("Error updating product");
-        }
-    };
-
-    return { createProduct, deleteProduct, updateProduct };
+    return { createProduct, updateProduct, deleteProduct };
 };

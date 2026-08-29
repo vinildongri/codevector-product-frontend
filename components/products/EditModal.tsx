@@ -1,49 +1,73 @@
 import { useState } from "react";
+import Button from "@/components/ui/Button";
+import { Product, ProductInput } from "@/types/product";
 
-export default function EditModal({ product, onClose, onSave }: any) {
-    const [name, setName] = useState(product.name);
-    const [category, setCategory] = useState(product.category);
-    const [price, setPrice] = useState(product.price);
+interface EditModalProps {
+    product: Product;
+    onClose: () => void;
+    onSave: (id: string, data: Partial<ProductInput>) => Promise<void>;
+}
+
+export default function EditModal({ product, onClose, onSave }: EditModalProps) {
+    // Removed 'stock' to match backend schema (name, category, price)
+    const [formData, setFormData] = useState<Partial<ProductInput>>({
+        name: product.name,
+        category: product.category,
+        price: product.price,
+    });
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        // Fallback added: getProducts returns _id, but updateProduct returns id
+        const productId = product._id || product.id as string;
+        await onSave(productId, formData);
+    };
 
     return (
-        // Add dark:bg-black/70 for better contrast
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
-            {/* Added dark:bg-[#191919] and dark:border-gray-700 */}
-            <div className="bg-white dark:bg-[#191919] p-6 rounded-sm shadow-xl w-96 border border-gray-200 dark:border-gray-700">
-                <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Edit Product</h2>
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white dark:bg-amazon-dark-bg rounded-md shadow-lg max-w-md w-full p-6">
+                <h2 className="text-xl font-bold mb-4">Edit Product</h2>
 
-                {/* Inputs with Dark Mode styles */}
-                <input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full border border-gray-300 dark:border-gray-700 p-2 mb-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-sm outline-none focus:ring-2 focus:ring-[#e77600]"
-                />
-                <input
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full border border-gray-300 dark:border-gray-700 p-2 mb-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-sm outline-none focus:ring-2 focus:ring-[#e77600]"
-                />
-                <input
-                    type="number"
-                    value={price}
-                    onChange={(e) => setPrice(Number(e.target.value))}
-                    className="w-full border border-gray-300 dark:border-gray-700 p-2 mb-6 bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-sm outline-none focus:ring-2 focus:ring-[#e77600]"
-                />
+                <form onSubmit={handleSubmit} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Name</label>
+                        <input
+                            type="text"
+                            required
+                            className="w-full border p-2 rounded-md dark:bg-gray-800 dark:border-gray-700 outline-none focus:border-amazon-orange"
+                            value={formData.name}
+                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        />
+                    </div>
 
-                <div className="flex justify-end gap-2">
-                    <button
-                        onClick={onClose}
-                        className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-sm hover:bg-gray-100 dark:hover:bg-gray-800"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        onClick={() => onSave(product.id, { name, category, price })}
-                        className="px-4 py-2 bg-[#febd69] hover:bg-[#f3a847] text-black font-medium rounded-sm"
-                    >
-                        Save
-                    </button>
-                </div>
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Category</label>
+                        <input
+                            type="text"
+                            required
+                            className="w-full border p-2 rounded-md dark:bg-gray-800 dark:border-gray-700 outline-none focus:border-amazon-orange"
+                            value={formData.category}
+                            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium mb-1">Price</label>
+                        <input
+                            type="number"
+                            required
+                            step="0.01" // Added step in case your DB price allows decimals
+                            className="w-full border p-2 rounded-md dark:bg-gray-800 dark:border-gray-700 outline-none focus:border-amazon-orange"
+                            value={formData.price}
+                            onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
+                        />
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-4">
+                        <Button className="cursor-pointer"type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+                        <Button className="cursor-pointer"type="submit" variant="primary">Save Changes</Button>
+                    </div>
+                </form>
             </div>
         </div>
     );

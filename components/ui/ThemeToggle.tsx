@@ -1,26 +1,40 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
-import { Sun, Moon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
+import Button from "./Button";
 
 export default function ThemeToggle() {
-    const { setTheme, resolvedTheme } = useTheme();
     const [mounted, setMounted] = useState(false);
+    const { theme, setTheme } = useTheme();
 
-    useEffect(() => setMounted(true), []);
-    if (!mounted) return null;
+    // useEffect only runs on the client, so now we can safely show the UI
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
-    // resolvedTheme guarantees we know exactly what color the screen is right now
-    const isDark = resolvedTheme === "dark";
+    if (!mounted) {
+        // Render a disabled placeholder to prevent layout shift before hydration
+        return (
+            <Button variant="ghost" disabled className="w-9 h-9 p-0">
+                <span className="opacity-0">.</span>
+            </Button>
+        );
+    }
 
     return (
-        <button
-            onClick={() => setTheme(isDark ? "light" : "dark")}
-            className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+        <Button
+            variant="ghost"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="w-9 h-9 p-0 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
             aria-label="Toggle Dark Mode"
         >
-            {isDark ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
+            {theme === "dark" ? (
+                <Sun size={20} strokeWidth={2} />
+            ) : (
+                <Moon size={20} strokeWidth={2} />
+            )}
+        </Button>
     );
 }

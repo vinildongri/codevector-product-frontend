@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import Providers from "../components/Providers";
-
-const inter = Inter({ subsets: ["latin"] });
+import "./globals.css"; // <--- THIS IS THE CRITICAL LINE
+import ThemeProvider from "@/components/ui/ThemeProvider";
 
 export const metadata: Metadata = {
-  title: "CodeVector Catalog",
-  description: "High-performance product catalog with cursor pagination",
+  title: "Vinil CodeVector - Product Management",
+  description: "Enterprise product management",
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html lang="en" suppressHydrationWarning>
-      {/* ADDED: bg-white dark:bg-gray-950 and transition classes */}
-      <body className={`${inter.className} bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-200`}>
-        <Providers>
+      <body>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
           {children}
-        </Providers>
+        </ThemeProvider>
       </body>
     </html>
   );

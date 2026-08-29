@@ -1,13 +1,36 @@
+/* globals.css */
 @import "tailwindcss";
 
-/* 1. Tell Tailwind v4 to listen for the "dark" class injected by next-themes */
-@variant dark (&:is(.dark *));
+/* Make `dark:` respond to the .dark class next-themes adds to <html>,
+   not the OS prefers-color-scheme media query */
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* 2. Keep your Next.js default fonts */
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  --color-amazon-bg: #eaeded;
+  --color-amazon-dark-bg: #191919;
+  --color-amazon-text: #0f1111;
+  --color-amazon-orange: #e77600;
+  --color-amazon-orange-hover: #f3a847;
+  --color-amazon-orange-light: #febd69;
+  --color-amazon-orange-dark: #c45500;
+  --color-amazon-blue: #007185;
+  --color-amazon-blue-dark: #5eb6c7;
 }
 
-/* 3. We completely removed the hardcoded :root variables and @media queries! 
-      The layout.tsx utility classes (bg-white dark:bg-gray-950) will now handle the colors perfectly. */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+/* Overrides now driven by the .dark class, not a raw media query
+   (that was fighting with next-themes) */
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}

@@ -1,17 +1,25 @@
 export interface Product {
-    id: string;
+    _id: string;
+    id?: string; 
     name: string;
     category: string;
-    price: string;
-    created_at: string;
-    updated_at: string;
+    price: number;
+    description?: string;
+    imageUrl?: string;
+    createdAt?: string;
+    updatedAt?: string;
 }
 
-export interface ProductResponse {
-    success: boolean;
-    data: Product[];
+// Used when creating a new product (omits database-generated fields)
+export type ProductInput = Omit<Product, '_id' | 'createdAt' | 'updatedAt'>;
+
+// Used to type the backend paginated response
+export interface PaginatedResponse<T> {
+    data: T[];
     pagination: {
-        nextCursor: string | null;
-        hasNextPage: boolean;
+        currentPage: number;
+        totalPages: number;
+        totalItems: number;
+        limit: number;
     };
 }

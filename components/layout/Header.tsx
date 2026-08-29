@@ -1,7 +1,8 @@
-// components/layout/Header.tsx
+"use client";
+
 import { Plus } from "lucide-react";
-import toast from "react-hot-toast";
-import ThemeToggle from "../ui/ThemeToggle";
+import Button from "@/components/ui/Button";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 interface HeaderProps {
     onAddProduct: () => void;
@@ -9,19 +10,21 @@ interface HeaderProps {
 
 export default function Header({ onAddProduct }: HeaderProps) {
     return (
-        <div className="bg-[#131921] dark:bg-[#0f141a] text-white py-4 px-8 shadow-sm">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-                <h1 className="text-2xl font-bold tracking-tight">CodeVector Catalog</h1>
+        <header className="bg-white dark:bg-amazon-dark-bg border-b border-gray-200 dark:border-gray-800 py-4 transition-colors duration-200">
+            <div className="max-w-7xl mx-auto flex justify-between items-center px-4 sm:px-8">
+                <a 
+                href="/"
+                className="text-xl font-bold text-gray-900 dark:text-white cursor-pointer">Code<span className="dark:text-amazon-orange-light text-amazon-orange">Vector</span>
+                </a>
+
                 <div className="flex items-center gap-4">
                     <ThemeToggle />
-                    <button
-                        onClick={onAddProduct}
-                        className="flex items-center gap-1 bg-[#ffd814] text-[#0f1111] px-4 py-2 rounded-full hover:bg-[#f7ca00] active:bg-[#f0b800] transition shadow-sm font-medium text-sm"
-                    >
-                        <Plus size={18} strokeWidth={2.5} /> Add Product
-                    </button>
+                    <Button onClick={onAddProduct} className="cursor-pointer">
+                        <Plus size={18} />
+                        Add Product
+                    </Button>
                 </div>
             </div>
-        </div>
+        </header>
     );
 }
